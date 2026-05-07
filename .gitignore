@@ -1,2 +1,7 @@
 venv/
 lib64/
+__pycache__/
+.mypy_cache/
+.venv/
+*.pyc
+data/output/
