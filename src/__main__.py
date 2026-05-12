@@ -1,6 +1,5 @@
 import json
 import os
-import sys
 
 from llm_sdk.llm_sdk import Small_LLM_Model
 
@@ -18,7 +17,7 @@ from src.decoder.load_vocab_map import load_vocab_map
 from src.model.validate_format import FuncCallingResult
 
 
-def main():
+def main() -> None:
 
     args = parse_args()
 
@@ -32,7 +31,8 @@ def main():
 
     print("Loading model...")
 
-    sllm = Small_LLM_Model()
+    # allow swapping the model via CLI `--model-name` or env `HF_MODEL`
+    sllm = Small_LLM_Model(model_name=args.model_name)
 
     fn_by_name = {
         f.name: f
@@ -41,13 +41,13 @@ def main():
 
     name_to_ids = {}
 
-    for f in func_defs:
+    for func_def in func_defs:
 
         ids = sllm.encode(
-            f.name
+            func_def.name
         ).tolist()[0]
 
-        name_to_ids[f.name] = ids
+        name_to_ids[func_def.name] = ids
 
     vocab_path = sllm.get_path_to_vocab_file()
 
@@ -79,8 +79,6 @@ def main():
                 token_to_id,
                 id_to_token
             )
-            
-            print(f"DEBUG params type: {type(params)}, value: {params}")
 
             result = FuncCallingResult(
                 prompt=item.prompt,
@@ -110,8 +108,8 @@ def main():
         exist_ok=True
     )
 
-    with open(args.output, "w") as f:
-        json.dump(results, f, indent=2)
+    with open(args.output, "w") as fp:
+        json.dump(results, fp, indent=2)
 
     print(f"Saved to {args.output}")
 

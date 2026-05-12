@@ -1,71 +1,45 @@
 [
   {
-    "name": "fn_add_numbers",
-    "description": "Add two numbers together and return their sum.",
+    "name": "fn_multiply_numbers",
+    "description": "Multiply two numbers together and return their product.",
     "parameters": {
-      "a": {
-        "type": "number"
-      },
-      "b": {
-        "type": "number"
-      }
+      "a": { "type": "number" },
+      "b": { "type": "number" }
     },
-    "returns": {
-      "type": "number"
-    }
+    "returns": { "type": "number" }
   },
   {
-    "name": "fn_greet",
-    "description": "Generate a greeting message for a person by name.",
+    "name": "fn_to_uppercase",
+    "description": "Convert a string to uppercase.",
     "parameters": {
-      "name": {
-        "type": "string"
-      }
+      "s": { "type": "string" }
     },
-    "returns": {
-      "type": "string"
-    }
+    "returns": { "type": "string" }
   },
   {
-    "name": "fn_reverse_string",
-    "description": "Reverse a string and return the reversed result.",
+    "name": "fn_count_occurrences",
+    "description": "Count how many times a substring appears in a string.",
     "parameters": {
-      "s": {
-        "type": "string"
-      }
+      "source_string": { "type": "string" },
+      "substring": { "type": "string" }
     },
-    "returns": {
-      "type": "string"
-    }
+    "returns": { "type": "number" }
   },
   {
-    "name": "fn_get_square_root",
-    "description": "Calculate the square root of a number.",
+    "name": "fn_power",
+    "description": "Raise a number to the power of an exponent.",
     "parameters": {
-      "a": {
-        "type": "number"
-      }
+      "base": { "type": "number" },
+      "exponent": { "type": "number" }
     },
-    "returns": {
-      "type": "number"
-    }
+    "returns": { "type": "number" }
   },
   {
-    "name": "fn_substitute_string_with_regex",
-    "description": "Replace all occurrences matching a regex pattern in a string.",
+    "name": "fn_celsius_to_fahrenheit",
+    "description": "Convert a temperature from Celsius to Fahrenheit.",
     "parameters": {
-      "source_string": {
-        "type": "string"
-      },
-      "regex": {
-        "type": "string"
-      },
-      "replacement": {
-        "type": "string"
-      }
+      "celsius": { "type": "number" }
     },
-    "returns": {
-      "type": "string"
-    }
+    "returns": { "type": "number" }
   }
 ]

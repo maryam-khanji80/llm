@@ -9,9 +9,9 @@ def extract_params(
     prompt: str,
     func_def: Func_Definition,
     sllm: Small_LLM_Model,
-    token_to_id,
-    id_to_token,
-) -> dict:
+    token_to_id: dict[str, int],
+    id_to_token: list[str] | dict[int, str],
+) -> dict[str, object]:
 
     p = prompt.lower()
 
@@ -124,7 +124,7 @@ def _try_parse(
     s: str,
     param_names: list[str],
     param_types: dict[str, str]
-) -> dict | None:
+) -> dict[str, object] | None:
 
     try:
 
@@ -162,12 +162,12 @@ def _try_parse(
         return None
 
 
-def _coerce(val, expected_type):
+def _coerce(val: object, expected_type: str) -> object:
 
     if expected_type == "number":
 
         try:
-            return float(val)
+            return float(val)  # type: ignore
 
         except (TypeError, ValueError):
             return None

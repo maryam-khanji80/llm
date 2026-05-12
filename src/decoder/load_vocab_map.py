@@ -1,7 +1,8 @@
 import json
+from typing import Tuple
 
 
-def load_vocab_map(path):
+def load_vocab_map(path: str) -> Tuple[dict[str, int], list[str]]:
 
     with open(path, "r") as f:
         token_to_id = json.load(f)

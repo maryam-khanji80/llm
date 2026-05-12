@@ -1,4 +1,5 @@
 import argparse
+import os
 
 
 def parse_args() -> argparse.Namespace:
@@ -21,7 +22,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output",
         type=str,
-        default="data/output/function_calls.json"
+        default="data/output/function_calling_results.json"
+    )
+
+    parser.add_argument(
+        "--model-name",
+        type=str,
+        default=os.getenv("HF_MODEL", "Qwen/Qwen3-0.6B"),
+        help="Hugging Face model id to load (env HF_MODEL overrides)"
     )
 
     return parser.parse_args()

@@ -9,6 +9,12 @@ dependencies = [
     "transformers>=5.8.0",
 ]
 
+[project.optional-dependencies]
+dev = [
+    "flake8",
+    "mypy",
+]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
