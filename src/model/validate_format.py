@@ -1,18 +1,16 @@
-# ABOUTME: Pydantic models for validating function definitions and calling results.
-# ABOUTME: Used for input parsing and output serialization.
-
 from typing import Any
+
 from pydantic import BaseModel
 
 
 class Parameters(BaseModel):
-    """A single parameter definition with its type."""
+    """Single parameter definition."""
 
     type: str
 
 
 class Func_Definition(BaseModel):
-    """A complete function definition including name, description, and parameters."""
+    """Function definition."""
 
     name: str
     description: str
@@ -21,13 +19,13 @@ class Func_Definition(BaseModel):
 
 
 class Func_calling(BaseModel):
-    """A single prompt to be processed."""
+    """Single input prompt."""
 
     prompt: str
 
 
 class FuncCallingResult(BaseModel):
-    """The output for one processed prompt."""
+    """Processed function call result."""
 
     prompt: str
     name: str

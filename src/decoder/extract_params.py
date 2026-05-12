@@ -1,144 +1,76 @@
 import json
-from llm_sdk.llm_sdk import Small_LLM_Model
-from src.model.validate_format import Func_Definition
-
-
 import re
 from src.model.validate_format import Func_Definition
-from llm_sdk.llm_sdk import Small_LLM_Model
+
+
+def generate(prompt: str, sllm, token_to_id: dict, id_to_token: dict, max_new_tokens: int = 200) -> str:
+
+    input_ids = sllm.encode(prompt).tolist()[0]
+    generated = []
+
+    for _ in range(max_new_tokens):
+
+        logits = sllm.get_logits_from_input_ids(input_ids + generated)
+
+        next_id = int(max(range(len(logits)), key=lambda i: logits[i]))
+
+        generated.append(next_id)
+
+        token = id_to_token.get(next_id, "")
+
+        # stop at eos or closing brace of json
+        if next_id == token_to_id.get("</s>") or next_id == token_to_id.get("<|endoftext|>"):
+            break
+
+        # stop once we have a complete json object
+        so_far = sllm.decode(generated)
+        if so_far.strip().startswith("{") and so_far.strip().endswith("}"):
+            break
+
+    return sllm.decode(generated)
 
 
 def extract_params(
     prompt: str,
     func_def: Func_Definition,
-    sllm: Small_LLM_Model,
-    token_to_id,
-    id_to_token,
+    sllm,
+    token_to_id: dict,
+    id_to_token: dict,
 ) -> dict:
 
-    p = prompt.lower()
+    param_schema = json.dumps(
+        {k: v.model_dump() for k, v in func_def.parameters.items()},
+        indent=2
+    )
 
-    # fn_add_numbers
-    if func_def.name == "fn_add_numbers":
+    extraction_prompt = f"""Extract parameters from the user prompt for the function "{func_def.name}".
 
-        nums = re.findall(r"-?\d+\.?\d*", prompt)
+Function parameters schema:
+{param_schema}
 
-        if len(nums) >= 2:
-            return {
-                "a": float(nums[0]),
-                "b": float(nums[1])
-            }
+User prompt: "{prompt}"
 
-    # fn_greet
-    elif func_def.name == "fn_greet":
+Respond with ONLY a valid JSON object containing the extracted parameter values. No explanation.
+Example for a function with parameters a and b: {{"a": 2.0, "b": 3.0}}
 
-        words = prompt.split()
+JSON:"""
 
-        if len(words) >= 2:
-            return {
-                "name": words[-1]
-            }
+    raw = generate(extraction_prompt, sllm, token_to_id, id_to_token)
 
-    # fn_reverse_string
-    elif func_def.name == "fn_reverse_string":
+    param_names = list(func_def.parameters.keys())
+    param_types = {k: v.type for k, v in func_def.parameters.items()}
 
-        m = re.search(r"'(.*?)'", prompt)
-
-        if m:
-            return {
-                "s": m.group(1)
-            }
-
-    # fn_get_square_root
-    elif func_def.name == "fn_get_square_root":
-
-        nums = re.findall(r"\d+\.?\d*", prompt)
-
-        if nums:
-            return {
-                "a": float(nums[0])
-            }
-
-    # fn_substitute_string_with_regex
-    elif func_def.name == "fn_substitute_string_with_regex":
-
-        # replace all numbers
-        if "numbers" in p:
-
-            m = re.search(r'"(.*?)"', prompt)
-
-            repl = prompt.split()[-1]
-
-            if m:
-                return {
-                    "source_string": m.group(1),
-                    "regex": r"\d+",
-                    "replacement": repl
-                }
-
-        # replace vowels
-        if "vowels" in p:
-
-            m = re.search(r"'(.*?)'", prompt)
-
-            if m:
-                return {
-                    "source_string": m.group(1),
-                    "regex": r"[aeiouAEIOU]",
-                    "replacement": "*"
-                }
-
-        # substitute cat with dog
-        m = re.findall(r"'(.*?)'", prompt)
-
-        if len(m) >= 3:
-            return {
-                "source_string": m[2],
-                "regex": m[0],
-                "replacement": m[1]
-            }
+    # try to extract json even if there's noise around it
+    match = re.search(r"\{.*?\}", raw, re.DOTALL)
+    if match:
+        return _try_parse(match.group(0), param_names, param_types) or {}
 
     return {}
 
 
-def _is_valid_prefix(s: str) -> bool:
-
-    s = s.strip()
-
-    if not s:
-        return True
-
-    if not s.startswith("{"):
-        return False
-
-    if len(s) > 300:
-        return False
+def _try_parse(s: str, param_names: list, param_types: dict) -> dict | None:
 
     try:
-        json.loads(s)
-        return True
-
-    except:
-        pass
-
-    try:
-        json.loads(s + "}")
-        return True
-
-    except:
-        pass
-
-    return True
-
-
-def _try_parse(
-    s: str,
-    param_names: list[str],
-    param_types: dict[str, str]
-) -> dict | None:
-
-    try:
-
         obj = json.loads(s)
 
         if not isinstance(obj, dict):
@@ -147,46 +79,33 @@ def _try_parse(
         result = {}
 
         for name in param_names:
-
             if name not in obj:
                 return None
-
-            val = obj[name]
-
-            coerced = _coerce(
-                val,
-                param_types[name]
-            )
-
+            coerced = _coerce(obj[name], param_types[name])
             if coerced is None:
                 return None
-
             result[name] = coerced
 
         return result
 
-    except:
+    except (json.JSONDecodeError, TypeError, ValueError):
         return None
 
 
-def _coerce(val, expected_type):
+def _coerce(val, expected_type: str):
 
     if expected_type == "number":
-
         try:
             return float(val)
-
-        except:
+        except (TypeError, ValueError):
             return None
 
     if expected_type == "string":
         return str(val)
 
     if expected_type == "boolean":
-
         if isinstance(val, bool):
             return val
-
         return None
 
     return val

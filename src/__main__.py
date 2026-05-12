@@ -79,6 +79,8 @@ def main():
                 token_to_id,
                 id_to_token
             )
+            
+            print(f"DEBUG params type: {type(params)}, value: {params}")
 
             result = FuncCallingResult(
                 prompt=item.prompt,
@@ -90,10 +92,11 @@ def main():
                 result.model_dump()
             )
 
-            print(result.model_dump())
+            print(f"{result.model_dump()}\n")
 
         except Exception as e:
-
+            import traceback
+            traceback.print_exc()
             print("ERROR:", e)
 
             results.append({
@@ -117,7 +120,5 @@ if __name__ == "__main__":
 
     try:
         main()
-
-    except Exception as e:
-        print("Fatal error:", e)
-        sys.exit(1)
+    except KeyboardInterrupt as e:
+        print(e)

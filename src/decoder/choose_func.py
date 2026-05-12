@@ -41,7 +41,6 @@ def choose_func(
 
         allowed = set()
 
-        # allowed next tokens
         for ids in candidates.values():
 
             if position < len(ids):
@@ -52,7 +51,6 @@ def choose_func(
 
         logits = sllm.get_logits_from_input_ids(enc)
 
-        # keep only valid token ids
         valid_allowed = [
             tid for tid in allowed
             if 0 <= tid < len(logits)
@@ -61,7 +59,6 @@ def choose_func(
         if not valid_allowed:
             break
 
-        # choose highest scoring token
         next_id = max(
             valid_allowed,
             key=lambda tid: logits[tid]
@@ -69,7 +66,6 @@ def choose_func(
 
         enc.append(next_id)
 
-        # keep matching candidates
         new_candidates = {}
 
         for name, ids in candidates.items():
@@ -84,7 +80,6 @@ def choose_func(
 
         position += 1
 
-        # exact match found
         if len(candidates) == 1:
 
             name, ids = next(iter(candidates.items()))
@@ -95,5 +90,4 @@ def choose_func(
         if not candidates:
             break
 
-    # fallback
     return funcs[0].name

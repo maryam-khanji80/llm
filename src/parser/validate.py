@@ -3,6 +3,7 @@ from pydantic import TypeAdapter
 from pydantic import ValidationError
 from src.model.validate_format import Func_Definition, Func_calling
 
+
 def load_funcjson(path: str) -> list[Func_Definition]:
     try:
         with open(path, 'r') as f:
@@ -19,6 +20,7 @@ def load_funcjson(path: str) -> list[Func_Definition]:
         return TypeAdapter(list[Func_Definition]).validate_python(js)
     except ValidationError as e:
         raise SystemExit(f"Error: invalid function definition format: {e}")
+
 
 def call_funcjson(path: str) -> list[Func_calling]:
     try:
